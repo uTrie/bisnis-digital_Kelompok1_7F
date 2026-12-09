@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AskUs | Prototype</title>
+<meta name="description" content="Prototype AskUs: katalog layanan dengan budget yang kamu tentukan, untuk mahasiswa Untirta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M20 2H48A14 14 0 0 1 62 16V34A14 14 0 0 1 48 48H30L15 60V48A14 14 0 0 1 2 34V16A14 14 0 0 1 20 2Z' fill='%23E11D2A'/%3E%3Cpolyline points='19,25 28,34 45,17' fill='none' stroke='%23fff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#E11D2A; --red-dark:#B3121D; --red-soft:#FDECEE;
+    --ink:#16161A; --ink-2:#4A4A55; --ink-3:#8A8A96;
+    --line:#ECE8E6; --bg:#FAF7F5; --card:#FFFFFF;
+    --green:#1F8A4C; --green-soft:#E6F4EC; --amber:#B86E00; --amber-soft:#FFF4E0;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;
+    color:var(--ink); background:#EFEAE7;
+    display:flex; align-items:center; justify-content:center; gap:56px;
+    min-height:100vh; padding:24px;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea{font:inherit;color:inherit}
+
+  /* Panel samping (desktop) */
+  .side{max-width:340px}
+  .side .tag{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:14px}
+  .side h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;font-weight:800;margin:18px 0 14px}
+  .side p{color:var(--ink-2);line-height:1.6;font-size:15px}
+  .side .links{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+  .side .links a{font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;padding:10px 14px;border:1.5px solid var(--ink);border-radius:999px}
+  .side .links a:hover{background:var(--ink);color:#fff}
+  .side small{display:block;margin-top:26px;color:var(--ink-3);font-size:12.5px;line-height:1.6}
+
+  /* Bingkai ponsel */
+  .phone{
+    width:390px; height:820px; background:var(--bg);
+    border-radius:44px; overflow:hidden; position:relative;
+    box-shadow:0 0 0 10px #16161A, 0 30px 80px rgba(22,22,26,.28);
+    display:flex; flex-direction:column;
+  }
+  @media (max-width:860px){
+    body{padding:0;display:block;background:var(--bg)}
+    .side{display:none}
+    .phone{width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+  }
+
+  .screen{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .pad{padding:20px}
+
+  /* Topbar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;letter-spacing:-.04em}
+  .logo svg{width:30px;height:30px}
+  .logo span{color:var(--red)}
+  .icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+  .back{display:flex;align-items:center;gap:10px;padding:18px 20px 6px;font-weight:700;font-size:17px}
+  .back button{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+
+  /* Hero */
+  .hero{margin:8px 20px 0;background:var(--red);color:#fff;border-radius:24px;padding:22px 20px 20px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.09)}
+  .hero .hi{font-size:13px;opacity:.85;font-weight:500}
+  .hero h2{font-size:24px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 12px;font-weight:800;max-width:260px}
+  .hero .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600}
+
+  .sec-title{display:flex;justify-content:space-between;align-items:baseline;padding:24px 20px 12px}
+  .sec-title h3{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .sec-title span{font-size:12.5px;color:var(--ink-3)}
+
+  /* Kartu layanan */
+  .svc{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 20px 10px;text-align:left;width:calc(100% - 40px);transition:transform .15s,border-color .15s}
+  .svc:hover{border-color:#D9D2CF;transform:translateY(-1px)}
+  .svc .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex-shrink:0}
+  .svc .ic svg{width:26px;height:26px}
+  .svc .tx{flex:1;min-width:0}
+  .svc .tx b{display:block;font-size:15px;font-weight:700}
+  .svc .tx small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:3px;line-height:1.4}
+  .svc .pr{text-align:right}
+  .svc .pr b{display:block;font-size:15px;font-weight:800}
+  .svc .pr small{font-size:11px;color:var(--green);font-weight:700}
+
+  /* Nilai */
+  .values{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+  .val{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .val svg{width:22px;height:22px;color:var(--red)}
+  .val b{display:block;font-size:13.5px;margin-top:10px}
+  .val small{display:block;font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.45}
+
+  /* Langkah */
+  .steps{margin:0 20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 16px}
+  .step{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:none}
+  .step .n{width:28px;height:28px;border-radius:50%;background:var(--red-soft);color:var(--red);font-weight:800;font-size:13px;display:grid;place-items:center;flex-shrink:0}
+  .step b{font-size:14px}
+  .step small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px;line-height:1.45}
+
+  .partner{margin:16px 20px 24px;background:var(--ink);color:#fff;border-radius:var(--radius);padding:18px;display:flex;gap:14px;align-items:center}
+  .partner b{font-size:15px}
+  .partner small{display:block;opacity:.7;font-size:12.5px;margin-top:3px;line-height:1.45}
+  .partner button{background:#fff;color:var(--ink);font-weight:700;font-size:13px;padding:10px 14px;border-radius:12px;white-space:nowrap}
+
+  /* Bottom nav */
+  .nav{display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:10px 8px calc(14px + env(safe-area-inset-bottom))}
+  .nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-3);padding:4px 16px;position:relative}
+  .nav button svg{width:22px;height:22px}
+  .nav button.on{color:var(--red)}
+  .nav .dot{position:absolute;top:0;right:14px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff}
+
+  /* Detail & form */
+  .detail-head{margin:6px 20px 0;border-radius:var(--radius);padding:20px;display:flex;gap:14px;align-items:center}
+  .detail-head .ic{width:58px;height:58px;border-radius:16px;background:#fff;display:grid;place-items:center}
+  .detail-head .ic svg{width:30px;height:30px}
+  .detail-head h2{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .detail-head p{font-size:13px;color:var(--ink-2);margin-top:3px;line-height:1.45}
+  .incl{margin:14px 20px 0;font-size:13px;color:var(--ink-2);line-height:1.55}
+  .incl li{list-style:none;padding-left:22px;position:relative;margin-bottom:6px}
+  .incl li:before{content:"";position:absolute;left:2px;top:5px;width:11px;height:6px;border-left:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(-45deg)}
+
+  .form{padding:6px 20px 20px}
+  .field{margin-top:14px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+  .field label i{font-style:normal;font-weight:500;color:var(--ink-3)}
+  .input{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:14px;outline:none;transition:border-color .15s}
+  .input:focus{border-color:var(--ink)}
+  textarea.input{resize:none;height:84px;line-height:1.5}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;padding:12px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:13.5px;font-weight:600}
+  .seg button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .hint{font-size:12px;color:var(--ink-3);margin-top:7px;line-height:1.5}
+  .err{border-color:var(--red)!important}
+
+  .bar{background:var(--card);border-top:1px solid var(--line);padding:14px 20px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px}
+  .bar .sum small{display:block;font-size:11.5px;color:var(--ink-3)}
+  .bar .sum b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .btn{flex:1;background:var(--red);color:#fff;font-weight:700;font-size:15px;padding:15px 18px;border-radius:15px;transition:background .15s;text-align:center}
+  .btn:hover{background:var(--red-dark)}
+  .btn.dark{background:var(--ink)}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+  .btn:disabled{background:#D8D3D1;cursor:not-allowed}
+
+  /* Ringkasan */
+  .box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 20px 0}
+  .row{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;gap:12px}
+  .row span{color:var(--ink-2)}
+  .row b{font-weight:700;text-align:right}
+  .row.total{border-top:1px dashed var(--line);margin-top:6px;padding-top:12px;font-size:15px}
+  .row.total b{font-size:17px;font-weight:800}
+  .note{display:flex;gap:12px;background:var(--green-soft);color:#14512F;border-radius:16px;padding:14px;margin:12px 20px 0;font-size:12.8px;line-height:1.5}
+  .note svg{width:22px;height:22px;flex-shrink:0;color:var(--green)}
+  .note.amber{background:var(--amber-soft);color:#6B4100}
+  .note.amber svg{color:var(--amber)}
+
+  .pay{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;text-align:left}
+  .pay.on{border-color:var(--ink)}
+  .pay .ic{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center}
+  .pay .ic svg{width:20px;height:20px}
+  .pay b{font-size:14px;display:block}
+  .pay small{font-size:12px;color:var(--ink-3)}
+  .pay .radio{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+  .pay.on .radio{border:6px solid var(--ink)}
+  .acct{margin-top:10px;background:var(--bg);border-radius:14px;padding:14px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+  .acct b{color:var(--ink);font-size:15px;letter-spacing:.02em}
+  .upload{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;border:1.5px dashed #D2CBC8;border-radius:16px;padding:18px;font-size:13.5px;font-weight:600;color:var(--ink-2);width:100%;background:var(--card)}
+  .upload.done{border-style:solid;border-color:var(--green);color:var(--green);background:var(--green-soft)}
+
+  /* Status */
+  .order-head{margin:6px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .order-head .code{font-size:12px;color:var(--ink-3);font-weight:600;letter-spacing:.04em}
+  .order-head h2{font-size:18px;font-weight:800;margin-top:4px}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;margin-top:10px}
+  .badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .b-amber{background:var(--amber-soft);color:var(--amber)}
+  .b-green{background:var(--green-soft);color:var(--green)}
+  .b-red{background:var(--red-soft);color:var(--red)}
+
+  .timeline{margin:12px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px 6px}
+  .tl{display:flex;gap:14px;position:relative;padding-bottom:18px}
+  .tl:not(:last-child):after{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--line)}
+  .tl.done:not(:last-child):after{background:var(--green)}
+  .tl .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:#fff;flex-shrink:0;display:grid;place-items:center;position:relative;z-index:1}
+  .tl.done .dot{background:var(--green);border-color:var(--green)}
+  .tl.done .dot:after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+  .tl.now .dot{border-color:var(--red);box-shadow:0 0 0 5px var(--red-soft)}
+  .tl.now .dot:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .tl b{font-size:14px;display:block}
+  .tl.todo b{color:var(--ink-3);font-weight:600}
+  .tl small{display:block;font-size:12.3px;color:var(--ink-3);margin-top:2px;line-height:1.45}
+  .tl .time{font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap;padding-top:2px}
+
+  .mitra{display:flex;align-items:center;gap:12px}
+  .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FFD4D7,#FFB2B7);display:grid;place-items:center;font-weight:800;color:var(--red-dark)}
+  .mitra b{font-size:14px;display:block}
+  .mitra small{font-size:12px;color:var(--ink-3)}
+  .verified{display:inline-flex;align-items:center;gap:4px;color:var(--green);font-weight:700;font-size:11.5px}
+  .wa{margin-left:auto;background:var(--green-soft);color:var(--green);font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:12px}
+
+  .proof{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .proof svg{display:block;width:100%;height:auto}
+  .proof div{font-size:12px;color:var(--ink-3);padding:8px 12px;background:var(--bg)}
+
+  .sim{margin:14px 20px 0;border:1.5px dashed #D2CBC8;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-2)}
+  .sim button{margin-left:auto;background:var(--ink);color:#fff;font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:11px;white-space:nowrap}
+
+  /* Ulasan */
+  .stars{display:flex;justify-content:center;gap:8px;margin:18px 0 6px}
+  .stars button svg{width:40px;height:40px;transition:transform .12s}
+  .stars button:hover svg{transform:scale(1.08)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+  .chip{font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card)}
+  .chip.on{border-color:var(--red);color:var(--red);background:var(--red-soft)}
+
+  /* Daftar pesanan */
+  .ord{display:block;width:calc(100% - 40px);margin:0 20px 10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;text-align:left}
+  .ord .top{display:flex;justify-content:space-between;align-items:center}
+  .ord .top small{font-size:11.5px;color:var(--ink-3);font-weight:600}
+  .ord b{display:block;font-size:15px;margin-top:6px}
+  .ord .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--ink-2)}
+  .ord .badge{margin-top:0}
+  .empty{text-align:center;padding:60px 30px;color:var(--ink-3);font-size:14px;line-height:1.6}
+  .empty svg{width:64px;height:64px;margin-bottom:14px}
+
+  /* FAQ */
+  details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 20px 10px;padding:0 16px}
+  summary{list-style:none;cursor:pointer;padding:15px 0;font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"+";font-size:20px;line-height:1;color:var(--ink-3);font-weight:500}
+  details[open] summary:after{content:"\2212"}
+  details p{font-size:13px;color:var(--ink-2);line-height:1.6;padding-bottom:15px}
+
+  /* Sukses */
+  .success{text-align:center;padding:40px 28px 10px}
+  .success .big{width:84px;height:84px;border-radius:50%;background:var(--green-soft);display:grid;place-items:center;margin:0 auto 18px}
+  .success .big svg{width:40px;height:40px;color:var(--green)}
+  .success h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .success p{font-size:14px;color:var(--ink-2);margin-top:8px;line-height:1.6}
+
+  .toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:all .25s;white-space:nowrap;z-index:9}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .proto-flag{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:0 0 9px 9px;z-index:5;text-transform:uppercase}
+
+
+  .active-ord{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:14px 20px 0;background:var(--card);border:1.5px solid var(--ink);border-radius:var(--radius);padding:12px 14px;text-align:left}
+  .active-ord small{display:block;font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.06em}
+  .active-ord b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .active-ord span{display:block;font-size:12px;color:var(--ink-3);margin-top:1px}
+  .prog{height:5px;background:#F1EEEC;border-radius:9px;margin-top:10px;overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--red);border-radius:9px}
+  /* Jasa mitra */
+  .hscroll{display:flex;gap:12px;overflow-x:auto;padding:0 20px 4px;scrollbar-width:none;scroll-snap-type:x mandatory}
+  .hscroll::-webkit-scrollbar{display:none}
+  .lst{flex:0 0 172px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-align:left;scroll-snap-align:start;transition:transform .15s}
+  .lst:hover{transform:translateY(-2px)}
+  .lst-top{height:78px;display:grid;place-items:center;position:relative}
+  .lst-top svg{width:30px;height:30px}
+  .nego-tag{position:absolute;top:8px;right:8px;background:#fff;color:var(--red);font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px}
+  .lst-body{padding:12px}
+  .lst-body b{font-size:14px;line-height:1.3;display:block;min-height:36px}
+  .lst-m{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);margin-top:8px}
+  .lst-m .rt{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font-weight:700;color:var(--ink)}
+  .lst-p{font-weight:800;font-size:16px;margin-top:8px}
+
+  /* Ruang nego */
+  .chat-wrap{display:flex;flex-direction:column;flex:1;min-height:0;background:#F4F0ED}
+  .chat-head{display:flex;align-items:center;gap:10px;padding:18px 14px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+  .chat-head b{display:block;font-size:15px}
+  .chat-head small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+  .ppl{display:flex}
+  .ppl .avatar{border:2px solid #fff;margin-left:-10px}
+  .ppl .avatar:first-child{margin-left:0}
+  .team-av{background:#fff!important;padding:5px}
+  .team-av svg{width:100%;height:100%}
+  .me-av{background:var(--ink)!important;color:#fff!important}
+  .report{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--red);background:var(--red-soft);padding:8px 10px;border-radius:11px;white-space:nowrap}
+  .pin{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--amber-soft);border-bottom:1px solid #F3E2C4}
+  .pin.ok{background:var(--green-soft);border-color:#CDE8D8}
+  .pin small{display:block;font-size:11px;color:var(--ink-2)}
+  .pin b{font-size:16px;font-weight:800}
+  .watch{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--green);background:#fff;padding:6px 9px;border-radius:999px}
+  .msgs{flex:1;overflow-y:auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+  .msgs::-webkit-scrollbar{display:none}
+  .sys{align-self:center;max-width:88%;text-align:center;font-size:11.5px;color:var(--ink-2);background:#E9E3DF;padding:6px 11px;border-radius:10px;line-height:1.45}
+  .msg{max-width:80%;display:flex;flex-direction:column}
+  .msg.me{align-self:flex-end;align-items:flex-end}
+  .msg.them,.msg.team{align-self:flex-start}
+  .who{font-size:11.5px;font-weight:700;color:var(--ink-2);margin:0 0 4px 4px;display:flex;align-items:center;gap:6px}
+  .tm{font-size:10px;font-weight:800;background:var(--green);color:#fff;padding:2px 6px;border-radius:5px}
+  .tm.mt{background:var(--ink)}
+  .bub{background:#fff;padding:10px 13px;border-radius:16px 16px 16px 5px;font-size:13.5px;line-height:1.45;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+  .msg.me .bub{background:var(--red);color:#fff;border-radius:16px 16px 5px 16px}
+  .msg.team .bub{background:var(--green-soft);color:#14512F;border:1px solid #CDE8D8}
+  .t{font-size:10.5px;color:var(--ink-3);margin:3px 6px 0}
+  .typing{display:flex;gap:4px;padding:13px 14px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#C9C1BD;animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+  .offer{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px;min-width:200px}
+  .msg.me .offer{border-color:var(--red)}
+  .offer.declined,.offer.replaced{opacity:.6;border-color:var(--line)!important}
+  .offer.accepted{border-color:var(--green)!important}
+  .offer small{font-size:11.5px;color:var(--ink-3);font-weight:600}
+  .offer .amt{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:2px 0 2px}
+  .offer.declined .amt,.offer.replaced .amt{text-decoration:line-through}
+  .offer .badge{margin-top:6px}
+  .oa{display:flex;gap:8px;margin-top:12px}
+  .oa .btn{padding:10px 12px;font-size:13.5px;border-radius:12px}
+  .deal{align-self:stretch;display:flex;gap:12px;background:var(--green);color:#fff;border-radius:16px;padding:14px}
+  .deal b{display:block;font-size:15px}
+  .deal small{display:block;font-size:12px;opacity:.9;margin-top:3px;line-height:1.5}
+  .composer{display:flex;gap:8px;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+  .composer .input{padding:11px 13px;border-radius:13px}
+  .nego-btn{display:flex;align-items:center;gap:5px;background:var(--red-soft);color:var(--red);font-weight:800;font-size:13px;padding:11px 12px;border-radius:13px;white-space:nowrap}
+  .send{width:44px;height:44px;flex-shrink:0;border-radius:13px;background:var(--ink);color:#fff;display:grid;place-items:center}
+  .offer-panel{background:var(--card);border-top:1px solid var(--line);padding:14px 14px 4px;box-shadow:0 -10px 24px rgba(22,22,26,.06)}
+  .op-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .op-h button{font-size:24px;line-height:1;color:var(--ink-3)}
+  .fade{animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <span class="tag">Prototype MVP</span>
+  <svg viewBox="0 0 300 72" width="210" aria-label="AskUs"><g transform="translate(4,4)"><path d="M18 0H46A14 14 0 0 1 60 14V32A14 14 0 0 1 46 46H28L13 58V46A14 14 0 0 1 0 32V14A14 14 0 0 1 18 0Z" fill="#E11D2A"/><polyline points="17,23 26,32 43,15" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="80" y="47" font-family="'Plus Jakarta Sans',sans-serif" font-size="42" font-weight="800" letter-spacing="-1.5" fill="#16161A">Ask<tspan fill="#E11D2A">Us</tspan></text></svg>
+  <h1>Urusan mendesak, harga bisa dinego, tanpa sungkan.</h1>
+  <p>Coba alurnya langsung di layar ponsel: pilih jasa dari mitra (misalnya pasang gas Rp30.000), tekan "Nego harga", lalu tawar di ruang chat bersama mitra dan tim AskUs. Setelah harga disepakati, bayar dengan dana ditahan dan pantau status sampai selesai.</p>
+  <div class="links">
+    <a href="logo.html">Lihat logo</a>
+    <a href="#" onclick="resetAll();return false;">Ulangi demo</a>
+  </div>
+  <small>Kelompok 1, Kelas F. Bisnis Digital, Manajemen FEB Untirta 2026.<br>Seluruh harga, nama mitra, dan nomor rekening pada prototype ini adalah contoh, bukan layanan yang sudah beroperasi.</small>
+</aside>
+
+<main class="phone" id="phone">
+  <div class="proto-flag">Prototype</div>
+  <div id="app" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+  <div class="toast" id="toast"></div>
+</main>
+
+<script>
+/* ---------- Ikon ---------- */
+const I = {
+  logo:`<svg viewBox="0 0 64 64"><path d="M20 2H48A14 14 0 0 1 62 16V34A14 14 0 0 1 48 48H30L15 60V48A14 14 0 0 1 2 34V16A14 14 0 0 1 20 2Z" fill="#E11D2A"/><polyline points="19,25 28,34 45,17" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  doc:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>`,
+  bag:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+  home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+  broom:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6M17 7l-6.5 6.5"/><path d="M10.5 13.5L4 20h7l2.5-3.5z"/><path d="M7 20l2-3M10 20l1.5-2.5"/></svg>`,
+  list:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
+  help:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5h.01"/></svg>`,
+  tag:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>`,
+  shield:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  lock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`,
+  eye:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  back:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+  bell:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>`,
+  bank:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/></svg>`,
+  wallet:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h11"/><circle cx="16" cy="13.5" r="1.3"/></svg>`,
+  upload:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  info:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
+  chat:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>`,
+  flag:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>`,
+  send:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>`,
+  star:(on)=>`<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="${on?'#F5A623':'#E8E3E1'}"/></svg>`
+};
+
+/* ---------- Data ---------- */
+const SERVICES = [
+  { id:'berkas', name:'Layanan Berkas', short:'Cetak, fotokopi, antar, atau urus berkas', price:10000, ex:'Butuh bantuan pemberkasan wisuda', note:'Contoh: legalisir ijazah 5 lembar, fotokopi KTP, antar ke BAAK sebelum jam 14.00', chips:[10000,25000,50000,200000], icon:I.doc, bg:'#FDECEE', fg:'#E11D2A',
+    incl:['Mitra mengambil file atau berkas dari kamu','Cetak, fotokopi, legalisir, atau urus berkas ke bagian kampus','Berkas diantar ke kos, kampus, atau tujuan lain'],
+    goods:true, goodsLabel:'Perkiraan biaya cetak', from:'Ambil file/berkas di', to:'Antar ke' },
+  { id:'beli', name:'Beli-Antar Barang', short:'Titip beli kebutuhan, diantar ke kamu', price:10000, ex:'Butuh dibelikan galon dan makan siang', note:'Contoh: galon 1, nasi ayam 2, es teh 2', chips:[10000,15000,20000,30000], icon:I.bag, bg:'#FFF4E0', fg:'#B86E00',
+    incl:['Mitra membelikan barang sesuai daftar','Struk belanja difoto dan dikirim ke kamu','Barang diantar ke kos atau kampus'],
+    goods:true, goodsLabel:'Perkiraan harga barang', from:'Beli di (toko/lokasi)', to:'Antar ke' },
+  { id:'rumah', name:'Bantuan Rumah Tangga', short:'Bantuan ringan di kos atau rumah', price:20000, ex:'Butuh bantuan pindahan kos', note:'Contoh: angkat kasur dan lemari kecil ke lantai 2, sekitar 1 jam', chips:[20000,35000,50000,100000], icon:I.broom, bg:'#E6F4EC', fg:'#1F8A4C',
+    incl:['Bersih-bersih kamar, angkat barang, atau antar laundry','Durasi dan beban kerja sesuai yang kamu tulis','Mitra datang sesuai waktu yang dipilih'],
+    goods:false, from:'Lokasi kos/rumah', to:null }
+];
+const MITRAS = {
+  rizky:{ name:'Rizky A.', init:'RA', prodi:'Mahasiswa Teknik Industri', rating:'4,9', jobs:38, grad:'#FFD4D7,#FFB2B7', col:'#B3121D' },
+  dinda:{ name:'Dinda P.', init:'DP', prodi:'Mahasiswa Akuntansi', rating:'4,8', jobs:21, grad:'#FFE7C2,#FFD08A', col:'#8A5200' },
+  fajar:{ name:'Fajar M.', init:'FM', prodi:'Mahasiswa Manajemen', rating:'4,7', jobs:15, grad:'#D3EEDD,#A9DDBD', col:'#14512F' },
+  salsa:{ name:'Salsa N.', init:'SN', prodi:'Mahasiswa Ilmu Komunikasi', rating:'5,0', jobs:9, grad:'#DCE4FF,#B8C7FF', col:'#2A3E8F' }
+};
+/* Jasa yang dipasang mitra. floor = harga terendah yang mau diterima mitra (hanya untuk simulasi nego). */
+const LISTINGS = [
+  { id:'gas', title:'Pasang tabung gas LPG', mitra:'rizky', price:30000, floor:24000, svc:'rumah', desc:'Pasang regulator dan cek kebocoran. Bisa sekalian ambil tabung dari warung terdekat (harga tabung dibayar terpisah sesuai struk).' },
+  { id:'jilid', title:'Print dan jilid skripsi', mitra:'dinda', price:25000, floor:20000, svc:'berkas', desc:'Ambil file, print di percetakan, jilid soft cover atau hard cover, lalu antar ke kos atau kampus. Biaya cetak dan jilid sesuai struk.' },
+  { id:'galon', title:'Angkat dan isi ulang galon', mitra:'fajar', price:15000, floor:12000, svc:'beli', desc:'Bawa galon kosong ke depot, isi ulang, lalu angkat sampai ke kamar kos. Harga air sesuai struk depot.' },
+  { id:'laundry', title:'Antar-jemput laundry', mitra:'salsa', price:12000, floor:10000, svc:'beli', desc:'Ambil cucian di kos, antar ke laundry pilihanmu, lalu antar kembali saat sudah selesai. Biaya laundry sesuai nota.' }
+];
+const STATUS_T = (o,i)=>[
+  o.mode==='listing'?'Pesanan dibuat':'Permintaan dikirim',
+  o.mode==='listing'?'Negosiasi harga':'Mencari mitra',
+  'Harga disepakati',
+  'Pembayaran dicek, dana ditahan',
+  'Sedang dikerjakan',
+  'Selesai, bukti foto dikirim',
+  'Dikonfirmasi'
+][i];
+const STATUS_D = (o,i)=>[
+  o.mode==='listing'?'Pesananmu sudah masuk ke ruang nego.':'Kebutuhan dan budgetmu sudah masuk.',
+  o.mode==='listing'?'Kamu dan mitra menyepakati harga di ruang nego yang dipantau tim AskUs.':'Admin menawarkan permintaanmu ke mitra terverifikasi.',
+  o.agreed?`Kamu dan mitra setuju di ${rp(o.agreed)}.${o.step===2?' Lakukan pembayaran agar pekerjaan dimulai.':''}`:'',
+  'Uang aman di rekening penampung AskUs sampai kamu konfirmasi.',
+  'Mitra sedang menjalankan tugas.',
+  'Cek bukti foto, lalu konfirmasi pesanan.',
+  'Upah mitra dilepas. Terima kasih sudah memakai AskUs!'
+][i];
+
+const rp = n => 'Rp' + (+n).toLocaleString('id-ID');
+const nowTime = () => new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+const round1k = n => Math.round(n/1000)*1000;
+const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+
+/* ---------- Pesanan contoh untuk demo ---------- */
+function seedOrders(){
+  const svc=id=>SERVICES.find(x=>x.id===id), lst=id=>LISTINGS.find(x=>x.id===id);
+  return [
+    { code:'ASK-4127', date:'Hari ini', mode:'listing', svc:svc('beli'), listing:lst('laundry'), mitra:'salsa', listPrice:12000, agreed:11000, step:4, rating:0, round:1,
+      form:{title:'Antar-jemput laundry', from:'Kos Anggrek, Jl. Ciwaru Raya', when:'now', time:'', note:'2 kantong, laundry kiloan langganan', goods:'18000'},
+      times:['09.12','09.20','09.24','09.31'],
+      chat:[
+        {type:'sys', text:'Ruang nego dibuat untuk "Antar-jemput laundry". Harga awal dari mitra Rp12.000.'},
+        {type:'msg', who:'team', text:'Halo! Tim AskUs ikut memantau ruang ini. Semua kesepakatan harga tercatat di sini, dan pembayaran hanya lewat AskUs supaya dana bisa ditahan.', t:'09.12'},
+        {type:'msg', who:'mitra', text:'Halo kak, saya Salsa. Antar-jemput laundry Rp12.000 ya, sudah termasuk jemput balik.', t:'09.13'},
+        {type:'offer', who:'me', amount:10000, status:'declined', t:'09.15'},
+        {type:'msg', who:'mitra', text:'Waduh, Rp10.000 belum masuk kak. Kalau Rp11.000 gimana?', t:'09.17'},
+        {type:'offer', who:'mitra', amount:11000, status:'accepted', t:'09.17'},
+        {type:'msg', who:'me', text:'Oke, saya setuju Rp11.000.', t:'09.20'},
+        {type:'deal', amount:11000, text:'Kamu menerima tawaran mitra.', t:'09.20'},
+        {type:'sys', text:'Pembayaran Rp11.000 diterima. Dana ditahan AskUs, mitra boleh mulai bekerja.'},
+        {type:'msg', who:'mitra', text:'Cucian sudah saya ambil ya kak, sekarang menuju laundry.', t:'09.38'}
+      ]},
+    { code:'ASK-3986', date:'Hari ini', mode:'request', svc:svc('berkas'), listing:{floor:150000, price:200000}, mitra:'rizky', listPrice:200000, agreed:200000, step:3, rating:0, round:0,
+      form:{title:'Butuh bantuan pemberkasan wisuda', from:'Kos Melati, Jl. Raya Jakarta Km 4', to:'BAAK Untirta, Sindangsari', when:'later', time:'2026-12-10T08:00', note:'Legalisir ijazah 5 lembar, fotokopi KTP dan KTM, isi formulir pendaftaran wisuda, serahkan ke BAAK', goods:'35000'},
+      times:['08.02','08.15','08.21'],
+      chat:[
+        {type:'sys', text:'Rizky A. mengambil permintaan "Butuh bantuan pemberkasan wisuda". Budget awal dari kamu Rp200.000.'},
+        {type:'msg', who:'team', text:'Tim AskUs ikut memantau ruang ini. Pekerjaan baru dimulai setelah harga disepakati kamu dan mitra.', t:'08.15'},
+        {type:'msg', who:'mitra', text:'Halo kak, budgetnya cocok, saya ambil ya. Besok jam 8 saya ambil berkasnya di kos.', t:'08.15'},
+        {type:'deal', amount:200000, text:'Rizky A. menerima budget kamu.', t:'08.15'},
+        {type:'sys', text:'Pembayaran Rp200.000 diterima. Dana ditahan AskUs, mitra boleh mulai bekerja.'}
+      ]},
+    { code:'ASK-3512', date:'Senin, 7 Des', mode:'listing', svc:svc('berkas'), listing:lst('jilid'), mitra:'dinda', listPrice:25000, agreed:22000, step:6, rating:5, round:1,
+      form:{title:'Print dan jilid skripsi', from:'Kos Kenanga, Jl. Tirtayasa', when:'now', time:'', note:'3 rangkap, hard cover biru, file sudah dikirim lewat chat', goods:'96000'},
+      times:['13.04','13.12','13.20','13.27','15.40','15.52','15.58'],
+      chat:[
+        {type:'sys', text:'Ruang nego dibuat untuk "Print dan jilid skripsi". Harga awal dari mitra Rp25.000.'},
+        {type:'msg', who:'team', text:'Halo! Tim AskUs ikut memantau ruang ini. Semua kesepakatan harga tercatat di sini, dan pembayaran hanya lewat AskUs supaya dana bisa ditahan.', t:'13.04'},
+        {type:'msg', who:'mitra', text:'Halo kak, saya Dinda. Print dan jilid skripsi Rp25.000 ya, biaya cetak sesuai struk.', t:'13.05'},
+        {type:'msg', who:'me', text:'Kak, 3 rangkap bisa kurang sedikit?', t:'13.07'},
+        {type:'offer', who:'me', amount:22000, status:'accepted', t:'13.09'},
+        {type:'msg', who:'mitra', text:'Oke kak, Rp22.000 deal ya.', t:'13.12'},
+        {type:'deal', amount:22000, text:'Dinda P. menerima tawaranmu.', t:'13.12'},
+        {type:'sys', text:'Pembayaran Rp22.000 diterima. Dana ditahan AskUs, mitra boleh mulai bekerja.'},
+        {type:'msg', who:'mitra', text:'Skripsi sudah dijilid dan saya titipkan ke ibu kos ya kak, foto buktinya sudah dikirim.', t:'15.52'},
+        {type:'sys', text:'Pesanan dikonfirmasi selesai. Upah mitra dilepas.'}
+      ]}
+  ];
+}
+
+/* ---------- State ---------- */
+const fresh = () => ({ tab:'home', view:'home', svc:null, listing:null, form:{}, pay:'bank', proof:false, orders:seedOrders(), current:null, rating:0, chips:[], offerOpen:false, typing:false });
+let S = fresh();
+const app = document.getElementById('app');
+
+function go(view, extra={}){ Object.assign(S, extra, {view}); S._nav=true; render(); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function resetAll(){ S=fresh(); go('home'); toast('Demo diulang dari awal'); }
+
+function nav(){
+  const active = S.orders.some(o=>o.step<6);
+  const b=(id,label,icon)=>`<button class="${S.tab===id?'on':''}" onclick="S.tab='${id}';go('${id}')">${icon}${label}${id==='orders'&&active?'<i class="dot"></i>':''}</button>`;
+  return `<nav class="nav">${b('home','Beranda',I.home)}${b('orders','Pesanan',I.list)}${b('help','Bantuan',I.help)}</nav>`;
+}
+function backBar(title, to){ return `<div class="back"><button onclick="go('${to}')" aria-label="Kembali">${I.back}</button>${title}</div>`; }
+function avatar(m,size=44){ return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.32)}px;background:linear-gradient(135deg,${m.grad});color:${m.col}">${m.init}</div>`; }
+
+/* ---------- Beranda ---------- */
+function vHome(){
+  return `<div class="screen">
+    <div class="topbar"><div class="logo">${I.logo}<div>Ask<span>Us</span></div></div><button class="icon-btn" onclick="toast('Belum ada notifikasi baru')" aria-label="Notifikasi">${I.bell}</button></div>
+    <section class="hero">
+      <div class="hi">Halo, mahasiswa Untirta</div>
+      <h2>Urusan mendesak? Pesan saja, tanpa sungkan.</h2>
+      <span class="pill">${I.tag.replace('<svg','<svg width="14" height="14"')} Mulai Rp10rb, harga bisa dinego</span>
+    </section>
+    ${(()=>{const run=S.orders.filter(o=>o.step<6); if(!run.length) return ''; const o=run[0], m=o.mitra?MITRAS[o.mitra]:null;
+      return `<button class="active-ord" onclick="S.current=S.orders[${S.orders.indexOf(o)}];S.tab='orders';go('status')">
+        ${m?avatar(m,40):''}<div style="min-width:0;flex:1"><small>${run.length>1?run.length+' pesanan berjalan':'Pesanan berjalan'}</small><b>${esc(o.form.title)}</b><span>${STATUS_T(o,o.step)}</span></div>${I.back.replace('<svg','<svg style="transform:rotate(180deg)"')}</button>`})()}
+    <div class="sec-title"><h3>Jasa dari mitra</h3><span>Bisa nego harga</span></div>
+    <div class="hscroll">${LISTINGS.map(l=>{const m=MITRAS[l.mitra], s=SERVICES.find(x=>x.id===l.svc); return `
+      <button class="lst" onclick="openListing('${l.id}')">
+        <div class="lst-top" style="background:${s.bg};color:${s.fg}">${s.icon}<span class="nego-tag">Bisa nego</span></div>
+        <div class="lst-body"><b>${l.title}</b>
+          <div class="lst-m">${avatar(m,22)}<span>${m.name}</span><span class="rt">${I.star(true).replace('<svg','<svg width="12" height="12"')} ${m.rating}</span></div>
+          <div class="lst-p">${rp(l.price)}</div></div>
+      </button>`}).join('')}</div>
+    <div class="sec-title"><h3>Tulis kebutuhanmu</h3><span>Kamu tentukan budget</span></div>
+    ${SERVICES.map(s=>`
+      <button class="svc" onclick="openSvc('${s.id}')">
+        <div class="ic" style="background:${s.bg};color:${s.fg}">${s.icon}</div>
+        <div class="tx"><b>${s.name}</b><small>${s.short}</small></div>
+        <div class="pr"><small style="color:var(--ink-3);font-weight:600">mulai dari</small><b>${rp(s.price)}</b></div>
+      </button>`).join('')}
+    <div class="sec-title"><h3>Kenapa AskUs</h3></div>
+    <div class="values">
+      <div class="val">${I.chat}<b>Nego terpantau</b><small>Ruang nego bertiga: kamu, mitra, dan tim AskUs.</small></div>
+      <div class="val">${I.shield}<b>Mitra terverifikasi</b><small>Sesama mahasiswa yang sudah dicek admin.</small></div>
+      <div class="val">${I.lock}<b>Dana ditahan</b><small>Upah mitra dilepas setelah kamu konfirmasi.</small></div>
+      <div class="val">${I.eye}<b>Status terpantau</b><small>Lengkap dengan bukti foto selesai.</small></div>
+    </div>
+    <div class="sec-title"><h3>Cara pesan</h3></div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><b>Pilih jasa mitra atau tulis kebutuhan</b><small>Contoh: pasang gas Rp30.000, atau pemberkasan wisuda dengan budget Rp200.000.</small></div></div>
+      <div class="step"><div class="n">2</div><div><b>Nego sampai sepakat</b><small>Tawar harga di ruang nego yang dipantau tim AskUs.</small></div></div>
+      <div class="step"><div class="n">3</div><div><b>Bayar, dana ditahan</b><small>Pekerjaan baru dimulai setelah harga disepakati dan dibayar.</small></div></div>
+      <div class="step"><div class="n">4</div><div><b>Pantau dan konfirmasi</b><small>Cek bukti foto, lalu konfirmasi selesai.</small></div></div>
+    </div>
+    <div class="partner"><div><b>Mau jadi mitra AskUs?</b><small>Pasang jasamu sendiri dan tentukan harganya.</small></div><button onclick="toast('Pendaftaran mitra dibuka lewat admin WhatsApp')">Daftar</button></div>
+  </div>${nav()}`;
+}
+
+/* ---------- Jasa dari mitra ---------- */
+function openListing(id){ S.listing=LISTINGS.find(l=>l.id===id); S.form={when:'now', from:'', time:'', note:''}; go('listing',{tab:'home'}); }
+function vListing(){
+  const l=S.listing, m=MITRAS[l.mitra], s=SERVICES.find(x=>x.id===l.svc), f=S.form;
+  return `<div class="screen">
+    ${backBar('Jasa mitra','home')}
+    <div class="detail-head" style="background:${s.bg}">
+      <div class="ic" style="color:${s.fg}">${s.icon}</div>
+      <div><h2>${l.title}</h2><p>${s.name}</p></div>
+    </div>
+    <div class="box"><div class="mitra">${avatar(m)}<div><b>${m.name}</b><small>${m.prodi} &middot; ${m.jobs} pesanan</small><br><span class="verified">${I.shield.replace('<svg','<svg width="13" height="13"')} Mitra terverifikasi</span></div><div style="margin-left:auto;text-align:right"><b style="font-size:13px;display:inline-flex;gap:4px;align-items:center">${I.star(true).replace('<svg','<svg width="14" height="14"')} ${m.rating}</b></div></div></div>
+    <p class="incl" style="margin-top:14px">${l.desc}</p>
+    <div class="note" style="background:var(--red-soft);color:#7A0E15">${I.chat.replace('stroke="currentColor"','stroke="#E11D2A"')}<div><b>Harga bisa dinego.</b> Pilih "Nego harga" untuk masuk ke ruang chat bersama mitra dan tim AskUs. Pekerjaan baru dimulai setelah harga disepakati kedua pihak.</div></div>
+    <div class="form">
+      <div class="field"><label>${s.from}</label><input class="input" id="f-from" placeholder="Contoh: Kos Melati, Jl. Raya Jakarta Km 4" value="${esc(f.from)}"></div>
+      <div class="field"><label>Waktu</label>
+        <div class="seg"><button class="${f.when==='now'?'on':''}" onclick="setWhen('now')">Secepatnya</button><button class="${f.when==='later'?'on':''}" onclick="setWhen('later')">Jadwalkan</button></div>
+        ${f.when==='later'?`<input class="input" id="f-time" type="datetime-local" style="margin-top:8px" value="${f.time}">`:''}
+      </div>
+      <div class="field"><label>Catatan untuk mitra <i>(opsional)</i></label><textarea class="input" id="f-note" placeholder="Contoh: kamar lantai 2, tabung sudah ada">${esc(f.note)}</textarea></div>
+    </div>
+  </div>
+  <div class="bar"><div class="sum"><small>Harga dari mitra</small><b>${rp(l.price)}</b></div><button class="btn ghost" style="flex:none;padding:15px 14px" onclick="startListing(true)">Nego harga</button><button class="btn" onclick="startListing(false)">Pesan</button></div>`;
+}
+function startListing(nego){
+  grab();
+  const miss=[]; if(!S.form.from.trim()) miss.push('f-from'); if(S.form.when==='later'&&!S.form.time) miss.push('f-time');
+  if(miss.length){ miss.forEach(id=>document.getElementById(id)?.classList.add('err')); toast('Isi lokasi dan waktu dulu ya'); return; }
+  const l=S.listing, m=MITRAS[l.mitra], svc=SERVICES.find(x=>x.id===l.svc);
+  const o=newOrder({ mode:'listing', svc, listing:l, mitra:l.mitra, form:{...S.form, title:l.title, goods:''}, listPrice:l.price });
+  o.chat.push({type:'sys', text:`Ruang nego dibuat untuk "${l.title}". Harga awal dari mitra ${rp(l.price)}.`});
+  o.chat.push({type:'msg', who:'team', text:'Halo! Tim AskUs ikut memantau ruang ini. Semua kesepakatan harga tercatat di sini, dan pembayaran hanya lewat AskUs supaya dana bisa ditahan.', t:nowTime()});
+  if(nego){
+    o.chat.push({type:'msg', who:'mitra', text:`Halo kak, saya ${m.name.split(' ')[0]}. Untuk jasa ${l.title} harganya ${rp(l.price)} ya. Silakan ajukan tawaran kalau mau nego.`, t:nowTime()});
+    go('nego',{current:o, tab:'orders', offerOpen:true});
+  } else {
+    agree(o, l.price, 'Kamu memesan dengan harga dari mitra.');
+    go('status',{current:o, tab:'orders'});
+  }
+}
+function newOrder(d){
+  const o={ code:'ASK-'+(5000+Math.floor(Math.random()*4000)), date:'Hari ini', step:1, times:[nowTime()], rating:0, chat:[], agreed:0, round:0, ...d };
+  S.orders.unshift(o); return o;
+}
+function agree(o, amount, why){
+  o.agreed=amount; o.chat.forEach(c=>{ if(c.type==='offer'&&c.status==='pending') c.status='replaced'; });
+  o.chat.push({type:'deal', amount, text:why, t:nowTime()});
+  o.times[1]=nowTime(); o.step=2;
+}
+
+/* ---------- Permintaan dengan budget ---------- */
+function openSvc(id){ const s=SERVICES.find(x=>x.id===id); S.form={when:'now', from:'', to:'', time:'', note:'', goods:'', title:'', budget:''}; go('detail',{svc:s, tab:'home'}); }
+function vDetail(){
+  const s=S.svc, f=S.form;
+  return `<div class="screen">
+    ${backBar('Tulis kebutuhan','home')}
+    <div class="detail-head" style="background:${s.bg}">
+      <div class="ic" style="color:${s.fg}">${s.icon}</div>
+      <div><h2>${s.name}</h2><p>${s.short}</p></div>
+    </div>
+    <ul class="incl">${s.incl.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="form">
+      <div class="field"><label>Butuh bantuan apa?</label><input class="input" id="f-title" placeholder="${s.ex}" value="${esc(f.title)}"></div>
+      <div class="field"><label>Detail tugas</label><textarea class="input" id="f-note" placeholder="${s.note}">${esc(f.note)}</textarea></div>
+      <div class="field"><label>Budget kamu <i>(mulai dari ${rp(s.price)})</i></label>
+        <div style="position:relative"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--ink-2)">Rp</span><input class="input" id="f-budget" inputmode="numeric" style="padding-left:42px;font-weight:700;font-size:16px" placeholder="${s.chips[s.chips.length-1].toLocaleString('id-ID')}" value="${f.budget?(+f.budget).toLocaleString('id-ID'):''}" oninput="fmtBudget(this)"></div>
+        <div class="chips" style="justify-content:flex-start;margin:10px 0 0">${s.chips.map(c=>`<button class="chip ${+f.budget===c?'on':''}" onclick="setBudget(${c})">${rp(c)}</button>`).join('')}</div>
+        <div class="hint">Mitra melihat budget ini lalu bisa menerima atau mengajak nego di ruang chat yang dipantau tim AskUs.</div>
+      </div>
+      <div class="field"><label>${s.from}</label><input class="input" id="f-from" placeholder="Contoh: Kos Melati, Jl. Raya Jakarta Km 4" value="${esc(f.from)}"></div>
+      ${s.to?`<div class="field"><label>${s.to}</label><input class="input" id="f-to" placeholder="Contoh: Gedung FEB Untirta, Sindangsari" value="${esc(f.to)}"></div>`:''}
+      <div class="field"><label>Waktu</label>
+        <div class="seg"><button class="${f.when==='now'?'on':''}" onclick="setWhen('now')">Secepatnya</button><button class="${f.when==='later'?'on':''}" onclick="setWhen('later')">Jadwalkan</button></div>
+        ${f.when==='later'?`<input class="input" id="f-time" type="datetime-local" style="margin-top:8px" value="${f.time}">`:''}
+      </div>
+      ${s.goods?`<div class="field"><label>${s.goodsLabel} <i>(opsional)</i></label><input class="input" id="f-goods" inputmode="numeric" placeholder="Contoh: 30000" value="${esc(f.goods)}"><div class="hint">Harga barang atau biaya cetak dibayar sesuai struk, terpisah dari biaya jasa.</div></div>`:''}
+    </div>
+  </div>
+  <div class="bar"><div class="sum"><small>Budget jasa</small><b>${f.budget?rp(+f.budget):'Rp-'}</b></div><button class="btn" onclick="submitForm()">Kirim permintaan</button></div>`;
+}
+function grab(){ ['from','to','time','note','goods','title','budget'].forEach(k=>{const el=document.getElementById('f-'+k); if(el) S.form[k]=k==='budget'?el.value.replace(/\D/g,''):el.value;}); }
+function fmtBudget(el){ const v=el.value.replace(/\D/g,''); el.value=v?(+v).toLocaleString('id-ID'):''; S.form.budget=v; const b=document.querySelector('.bar .sum b'); if(b) b.textContent=v?rp(+v):'Rp-'; document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.textContent===(v?rp(+v):''))); el.classList.remove('err'); }
+function setBudget(v){ grab(); S.form.budget=String(v); render(); }
+function setWhen(w){ grab(); S.form.when=w; render(); }
+function submitForm(){
+  grab();
+  const miss=[]; if(!S.form.title.trim()) miss.push('f-title'); if(!S.form.from.trim()) miss.push('f-from'); if(S.svc.to && !S.form.to.trim()) miss.push('f-to'); if(S.form.when==='later'&&!S.form.time) miss.push('f-time');
+  const low = !S.form.budget || +S.form.budget < S.svc.price; if(low) miss.push('f-budget');
+  if(miss.length){ miss.forEach(id=>document.getElementById(id)?.classList.add('err')); toast(low&&miss.length===1?'Budget minimal '+rp(S.svc.price):'Lengkapi kebutuhan, budget, dan lokasi dulu ya'); return; }
+  S.form.goods = (S.form.goods||'').replace(/\D/g,'');
+  const o=newOrder({ mode:'request', svc:S.svc, mitra:null, form:{...S.form}, listPrice:+S.form.budget });
+  go('placed',{current:o, tab:'orders'});
+}
+function vPlaced(){
+  const o=S.current;
+  return `<div class="screen">
+    <div class="success"><div class="big">${I.check}</div><h2>Permintaan terkirim!</h2><p>Kode <b>${o.code}</b>. Admin sedang menawarkan permintaanmu ke mitra terverifikasi. Kamu baru membayar setelah harga disepakati.</p></div>
+    <div class="box"><div class="row"><span>Kebutuhan</span><b>${esc(o.form.title)}</b></div><div class="row"><span>Layanan</span><b>${o.svc.name}</b></div><div class="row"><span>Waktu</span><b>${o.form.when==='now'?'Secepatnya':o.form.time.replace('T',' ')}</b></div><div class="row"><span>Budget jasa</span><b>${rp(o.listPrice)}</b></div></div>
+  </div>
+  <div class="bar"><button class="btn ghost" onclick="S.tab='home';go('home')">Ke beranda</button><button class="btn" onclick="go('status')">Lihat status</button></div>`;
+}
+/* Simulasi: mitra mengambil permintaan, lalu menerima budget atau mengajak nego */
+function mitraTakesRequest(){
+  const o=S.current; o.mitra='rizky'; const m=MITRAS.rizky;
+  o.chat.push({type:'sys', text:`${m.name} mengambil permintaan "${o.form.title}". Budget awal dari kamu ${rp(o.listPrice)}.`});
+  o.chat.push({type:'msg', who:'team', text:'Tim AskUs ikut memantau ruang ini. Pekerjaan baru dimulai setelah harga disepakati kamu dan mitra.', t:nowTime()});
+  if(o.listPrice >= 50000){
+    agree(o, o.listPrice, `${m.name} menerima budget kamu.`);
+    o.chat.splice(o.chat.length-1,0,{type:'msg', who:'mitra', text:'Halo kak, budgetnya cocok, saya ambil ya.', t:nowTime()});
+    render(); toast('Mitra menerima budgetmu');
+  } else {
+    const counter = round1k(o.listPrice*1.4);
+    o.listing={ floor:o.listPrice, price:counter };
+    o.chat.push({type:'msg', who:'mitra', text:`Halo kak, saya ${m.name.split(' ')[0]}. Untuk tugas ini saya biasanya pasang ${rp(counter)}, boleh kita nego?`, t:nowTime()});
+    o.chat.push({type:'offer', who:'mitra', amount:counter, status:'pending', t:nowTime()});
+    render(); toast('Mitra mengajak nego harga');
+  }
+}
+
+/* ---------- Ruang nego ---------- */
+function vNego(){
+  const o=S.current, m=MITRAS[o.mitra], open=!o.agreed;
+  const last=[...o.chat].reverse().find(c=>c.type==='offer'&&c.status==='pending');
+  const sugg=[o.listPrice, round1k(o.listPrice*.9), round1k(o.listPrice*.8)].filter((v,i,a)=>v>0&&a.indexOf(v)===i);
+  return `<div class="chat-wrap">
+    <div class="chat-head">
+      <button class="icon-btn" onclick="go('status')" aria-label="Kembali">${I.back}</button>
+      <div class="ppl">${avatar(m,34)}<div class="avatar team-av" style="width:34px;height:34px">${I.logo}</div><div class="avatar me-av" style="width:34px;height:34px;font-size:9.5px">Kamu</div></div>
+      <div style="min-width:0"><b>Ruang Nego</b><small>${esc(o.form.title)}</small></div>
+      <button class="report" onclick="callTeam()">${I.flag} Lapor</button>
+    </div>
+    <div class="pin ${open?'':'ok'}">
+      <div><small>${open?(o.mode==='listing'?'Harga awal mitra':'Budget awal kamu'):'Harga disepakati'}</small><b>${rp(open?o.listPrice:o.agreed)}</b></div>
+      <span class="watch">${I.eye.replace('<svg','<svg width="14" height="14"')} Dipantau tim AskUs</span>
+    </div>
+    <div class="msgs" id="msgs">
+      ${o.chat.map(c=>renderChat(c,o)).join('')}
+      ${S.typing?`<div class="msg them"><div class="who">${m.name}</div><div class="bub typing"><i></i><i></i><i></i></div></div>`:''}
+    </div>
+    ${open?`
+      ${S.offerOpen?`<div class="offer-panel">
+        <div class="op-h"><b>Ajukan harga</b><button onclick="S.offerOpen=false;render()" aria-label="Tutup">&times;</button></div>
+        <div style="position:relative"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--ink-2)">Rp</span><input class="input" id="offer-amt" inputmode="numeric" style="padding-left:42px;font-weight:800;font-size:17px" placeholder="${(last?.amount||o.listPrice).toLocaleString('id-ID')}" oninput="this.value=this.value.replace(/\\D/g,'')?(+this.value.replace(/\\D/g,'')).toLocaleString('id-ID'):''"></div>
+        <div class="chips" style="justify-content:flex-start;margin:10px 0">${sugg.map(v=>`<button class="chip" onclick="document.getElementById('offer-amt').value='${v.toLocaleString('id-ID')}'">${rp(v)}</button>`).join('')}</div>
+        <button class="btn" style="width:100%" onclick="sendOffer()">Kirim tawaran</button>
+      </div>`:''}
+      <div class="composer">
+        <button class="nego-btn" onclick="S.offerOpen=!S.offerOpen;render()">${I.tag.replace('<svg','<svg width="18" height="18"')} Tawar</button>
+        <input class="input" id="chat-in" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter')sendText()">
+        <button class="send" onclick="sendText()" aria-label="Kirim">${I.send}</button>
+      </div>`
+    : o.step===2?`<div class="bar"><div class="sum"><small>Harga disepakati</small><b>${rp(o.agreed)}</b></div><button class="btn" onclick="go('pay',{pay:'bank',proof:false})">Bayar sekarang</button></div>`
+    : `<div class="composer"><input class="input" id="chat-in" placeholder="Tulis pesan ke mitra..." onkeydown="if(event.key==='Enter')sendText()"><button class="send" onclick="sendText()" aria-label="Kirim">${I.send}</button></div>`}
+  </div>`;
+}
+function renderChat(c,o){
+  const m=MITRAS[o.mitra];
+  if(c.type==='sys') return `<div class="sys">${esc(c.text)}</div>`;
+  if(c.type==='deal') return `<div class="deal">${I.check.replace('<svg','<svg width="22" height="22"')}<div><b>Harga disepakati ${rp(c.amount)}</b><small>${esc(c.text)} Kesepakatan ini tercatat oleh tim AskUs. Pekerjaan dimulai setelah pembayaran.</small></div></div>`;
+  if(c.type==='msg'){
+    const cls=c.who==='me'?'me':c.who==='team'?'team':'them';
+    const who=c.who==='me'?'':c.who==='team'?`<div class="who">Tim AskUs <span class="tm">Admin</span></div>`:`<div class="who">${m.name} <span class="tm mt">Mitra</span></div>`;
+    return `<div class="msg ${cls}">${who}<div class="bub">${esc(c.text)}</div><div class="t">${c.t}</div></div>`;
+  }
+  if(c.type==='offer'){
+    const mine=c.who==='me';
+    const st={pending:mine?'<span class="badge b-amber">Menunggu mitra</span>':'<span class="badge b-red">Perlu jawabanmu</span>',accepted:'<span class="badge b-green">Diterima</span>',declined:'<span class="badge" style="background:#F1EEEC;color:var(--ink-3)">Ditolak</span>',replaced:'<span class="badge" style="background:#F1EEEC;color:var(--ink-3)">Diganti tawaran baru</span>'}[c.status];
+    const idx=o.chat.indexOf(c);
+    return `<div class="msg ${mine?'me':'them'}">${mine?'':`<div class="who">${m.name} <span class="tm mt">Mitra</span></div>`}
+      <div class="offer ${c.status}"><small>${mine?'Tawaranmu':'Tawaran mitra'}</small><div class="amt">${rp(c.amount)}</div>${st}
+      ${!mine&&c.status==='pending'?`<div class="oa"><button class="btn ghost" onclick="declineOffer(${idx})">Tolak</button><button class="btn" onclick="acceptOffer(${idx})">Terima</button></div>`:''}</div>
+      <div class="t">${c.t}</div></div>`;
+  }
+  return '';
+}
+function pushAndReply(fn, delay=1100){ S.typing=true; render(); setTimeout(()=>{ S.typing=false; fn(); render(); }, delay); }
+function sendText(){
+  const el=document.getElementById('chat-in'); const v=el.value.trim(); if(!v) return;
+  const o=S.current; o.chat.push({type:'msg', who:'me', text:v, t:nowTime()}); el.value='';
+  const low=v.toLowerCase();
+  if(/(bayar langsung|transfer langsung|cod|bayar di luar|tf ke saya|nomor rekening)/.test(low)){
+    render(); setTimeout(()=>{ o.chat.push({type:'msg', who:'team', text:'Pengingat dari tim AskUs: pembayaran hanya lewat AskUs supaya dana bisa ditahan dan kamu terlindungi kalau ada masalah. Transaksi di luar aplikasi tidak bisa kami bantu.', t:nowTime()}); render(); },700);
+    return;
+  }
+  pushAndReply(()=>{
+    const r = o.agreed? 'Siap kak, dicatat ya.' : /(kurang|turun|mahal|diskon)/.test(low)? 'Boleh kak, silakan ajukan harga lewat tombol Tawar ya.' : 'Siap kak. Kalau soal harga, langsung ajukan lewat tombol Tawar biar tercatat.';
+    o.chat.push({type:'msg', who:'mitra', text:r, t:nowTime()});
+  });
+}
+function sendOffer(){
+  const el=document.getElementById('offer-amt'); const x=+el.value.replace(/\D/g,''); const o=S.current;
+  if(!x){ el.classList.add('err'); toast('Isi nominal tawaran dulu'); return; }
+  o.chat.forEach(c=>{ if(c.type==='offer'&&c.status==='pending') c.status='replaced'; });
+  const offer={type:'offer', who:'me', amount:x, status:'pending', t:nowTime()}; o.chat.push(offer); S.offerOpen=false; o.round++;
+  const L=o.listing||{price:o.listPrice,floor:round1k(o.listPrice*.8)}, mid=L.floor+(L.price-L.floor)/2, m=MITRAS[o.mitra];
+  pushAndReply(()=>{
+    if(x>=mid || (o.round>=2 && x>=L.floor)){
+      offer.status='accepted';
+      o.chat.push({type:'msg', who:'mitra', text:`Oke kak, ${rp(x)} deal ya.`, t:nowTime()});
+      agree(o, x, `${m.name} menerima tawaranmu.`);
+    } else if(x>=L.floor*0.75){
+      offer.status='declined';
+      const counter=Math.max(L.floor, round1k((x+L.price)/2));
+      o.chat.push({type:'msg', who:'mitra', text:`Waduh, ${rp(x)} belum masuk kak. Kalau ${rp(counter)} gimana?`, t:nowTime()});
+      o.chat.push({type:'offer', who:'mitra', amount:counter, status:'pending', t:nowTime()});
+    } else {
+      offer.status='declined';
+      o.chat.push({type:'msg', who:'mitra', text:`Maaf kak, ${rp(x)} terlalu jauh dari harga saya. Paling rendah bisa ${rp(L.floor)}.`, t:nowTime()});
+      o.chat.push({type:'offer', who:'mitra', amount:L.floor, status:'pending', t:nowTime()});
+    }
+  }, 1400);
+}
+function acceptOffer(i){ const o=S.current, c=o.chat[i]; c.status='accepted'; o.chat.push({type:'msg', who:'me', text:`Oke, saya setuju ${rp(c.amount)}.`, t:nowTime()}); agree(o, c.amount, 'Kamu menerima tawaran mitra.'); render(); toast('Harga disepakati'); }
+function declineOffer(i){ const o=S.current; o.chat[i].status='declined'; o.chat.push({type:'msg', who:'me', text:'Belum cocok, saya ajukan harga lain ya.', t:nowTime()}); S.offerOpen=true; render(); }
+function callTeam(){
+  const o=S.current; o.chat.push({type:'sys', text:'Kamu meminta bantuan tim AskUs.'});
+  render(); setTimeout(()=>{ o.chat.push({type:'msg', who:'team', text:'Halo, saya Nadia dari tim AskUs. Saya sudah membaca percakapan ini. Ceritakan kendalanya ya, kami bantu tengahi sampai ada kesepakatan yang adil untuk kamu dan mitra.', t:nowTime()}); render(); }, 900);
+}
+
+/* ---------- Pembayaran ---------- */
+function vPay(){
+  const o=S.current, s=o.svc, amt=o.agreed, g=+o.form.goods||0;
+  return `<div class="screen">
+    ${backBar('Pembayaran','status')}
+    <div class="box">
+      <div class="row"><span>Jasa: ${esc(o.form.title)}</span><b>${rp(amt)}</b></div>
+      ${s.goods&&g?`<div class="row"><span>${s.goodsLabel}</span><b>${rp(g)}</b></div>`:''}
+      <div class="row"><span>Biaya tambahan</span><b>Rp0</b></div>
+      <div class="row total"><span>Total dibayar sekarang</span><b>${rp(amt+g)}</b></div>
+    </div>
+    ${s.goods?`<div class="note amber">${I.info}<div>Harga barang atau biaya cetak mengikuti struk. Selisih dengan perkiraan diselesaikan bersama admin sebelum pesanan dikonfirmasi.</div></div>`:''}
+    <div class="note">${I.lock}<div><b>Dana kamu ditahan.</b> Uang disimpan di rekening penampung AskUs dan baru diteruskan ke mitra setelah kamu mengonfirmasi pesanan selesai.</div></div>
+    <div class="pad" style="padding-top:18px">
+      <div style="font-weight:800;font-size:15px">Metode pembayaran</div>
+      <button class="pay ${S.pay==='bank'?'on':''}" onclick="S.pay='bank';render()"><div class="ic">${I.bank}</div><div><b>Transfer bank</b><small>Dicek manual oleh admin</small></div><span class="radio"></span></button>
+      <button class="pay ${S.pay==='ewallet'?'on':''}" onclick="S.pay='ewallet';render()"><div class="ic">${I.wallet}</div><div><b>Dompet digital</b><small>Dicek manual oleh admin</small></div><span class="radio"></span></button>
+      <div class="acct">${S.pay==='bank'?'Transfer ke rekening penampung AskUs<br><b>Bank Contoh 1234 5678 90</b><br>a.n. AskUs (contoh)':'Kirim ke akun dompet digital AskUs<br><b>0812 0000 0000</b><br>a.n. AskUs (contoh)'}</div>
+      <button class="upload ${S.proof?'done':''}" onclick="S.proof=true;render();toast('Bukti transfer terunggah')">${S.proof?I.check.replace('<svg','<svg width="20" height="20"')+' bukti_transfer.jpg terunggah':I.upload+' Unggah bukti transfer'}</button>
+    </div>
+  </div>
+  <div class="bar"><button class="btn" ${S.proof?'':'disabled'} onclick="paid()">Saya sudah bayar</button></div>`;
+}
+function paid(){ const o=S.current; o.times[2]=nowTime(); o.step=3; o.chat.push({type:'sys', text:`Pembayaran ${rp(o.agreed)} diterima. Dana ditahan AskUs, mitra boleh mulai bekerja.`}); go('status'); toast('Pembayaran terkirim, dana ditahan'); }
+
+/* ---------- Status ---------- */
+function vStatus(){
+  const o=S.current, st=o.step, m=o.mitra?MITRAS[o.mitra]:null;
+  const badge = st>=6?'<span class="badge b-green">Selesai</span>':st===5?'<span class="badge b-red">Menunggu konfirmasimu</span>':st===2?'<span class="badge b-red">Menunggu pembayaran</span>':st===1&&o.mitra?'<span class="badge b-amber">Sedang nego</span>':st<2?'<span class="badge b-amber">Mencari mitra</span>':'<span class="badge b-amber">Diproses</span>';
+  const unread = st<=2 && o.mitra;
+  return `<div class="screen">
+    ${backBar('Status pesanan','orders')}
+    <div class="order-head"><div class="code">${o.code}</div><h2>${esc(o.form.title)}</h2>
+      <div style="font-size:13px;color:var(--ink-2);margin-top:4px">${o.svc.name} &middot; ${o.agreed?`disepakati <b>${rp(o.agreed)}</b>`:`${o.mode==='listing'?'harga awal':'budget'} <b>${rp(o.listPrice)}</b>`}</div>${badge}
+      ${m?`<div class="mitra" style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">${avatar(m)}<div><b>${m.name}</b><small>${m.prodi}</small><br><span class="verified">${I.shield.replace('<svg','<svg width="13" height="13"')} Mitra terverifikasi</span></div><button class="wa" onclick="go('nego',{offerOpen:false})">${unread&&!o.agreed?'Nego':'Chat'}</button></div>`:''}
+    </div>
+    ${m&&!o.agreed?`<div class="note amber">${I.info}<div>Pekerjaan belum dimulai. Sepakati harga dulu dengan mitra di ruang nego.</div></div>`:''}
+    <div class="timeline">
+      ${[0,1,2,3,4,5,6].map(i=>{const cls=i<st||(i===6&&st===6)?'done':i===st?'now':'todo';
+        return `<div class="tl ${cls}"><div class="dot"></div><div><b>${STATUS_T(o,i)}${i===2&&o.agreed?' '+rp(o.agreed):''}</b>${i<=st?`<small>${STATUS_D(o,i)}</small>`:''}${i===5&&st>=5?proofImg(o):''}</div><span class="time">${cls==='done'?(o.times[i]||''):''}</span></div>`}).join('')}
+    </div>
+    ${(st===1&&!o.mitra)||st===3||st===4?`<div class="sim">${I.info.replace('<svg','<svg width="18" height="18"')}<span>Mode demo: di layanan nyata, langkah ini diperbarui ${st===1?'mitra dan admin':'admin'}.</span><button onclick="${st===1?'mitraTakesRequest()':'advance()'}">Lanjut</button></div>`:''}
+    <div style="height:20px"></div>
+  </div>
+  ${st===1&&o.mitra?`<div class="bar"><button class="btn" onclick="go('nego',{offerOpen:false})">${I.chat.replace('<svg','<svg width="18" height="18" style="vertical-align:-4px;margin-right:6px"').replace('stroke="currentColor"','stroke="#fff"')}Buka ruang nego</button></div>`:''}
+  ${st===2?`<div class="bar"><div class="sum"><small>Total dibayar</small><b>${rp(o.agreed+(+o.form.goods||0))}</b></div><button class="btn" onclick="go('pay',{pay:'bank',proof:false})">Bayar sekarang</button></div>`:''}
+  ${st===5?`<div class="bar"><button class="btn ghost" onclick="go('nego',{offerOpen:false});setTimeout(callTeam,300)">Ajukan keluhan</button><button class="btn" onclick="confirmOrder()">Konfirmasi selesai</button></div>`:''}
+  ${st>=6&&!o.rating?`<div class="bar"><button class="btn" onclick="go('review',{rating:0,chips:[]})">Beri ulasan untuk mitra</button></div>`:''}
+  ${st>=6&&o.rating?`<div class="bar"><button class="btn ghost" onclick="${o.mode==='listing'?`openListing('${o.listing.id}')`:`openSvc('${o.svc.id}')`}">Pesan lagi</button></div>`:''}`;
+}
+function proofImg(o){
+  const id=o.svc.id, m=MITRAS[o.mitra];
+  const lbl = id==='berkas'?'Berkas diterima di lokasi tujuan':id==='beli'?'Barang dan struk belanja':'Pekerjaan selesai di lokasi';
+  return `<div class="proof"><svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#F1ECE9"/><rect x="0" y="105" width="300" height="45" fill="#E4DDD9"/>
+    ${id==='berkas'?'<rect x="95" y="38" width="80" height="96" rx="4" fill="#fff" stroke="#D3CBC7"/><rect x="108" y="30" width="80" height="96" rx="4" fill="#fff" stroke="#D3CBC7"/><path d="M120 52h56M120 64h56M120 76h40M120 88h50" stroke="#D3CBC7" stroke-width="5" stroke-linecap="round"/>'
+    :id==='beli'?'<path d="M100 60h70l-6 66h-58z" fill="#FFD9A8"/><path d="M118 60v-10a17 17 0 0 1 34 0v10" fill="none" stroke="#B86E00" stroke-width="5"/><rect x="180" y="50" width="40" height="70" rx="3" fill="#fff" stroke="#D3CBC7"/><path d="M188 64h24M188 74h24M188 84h16M188 100h24" stroke="#D3CBC7" stroke-width="4" stroke-linecap="round"/>'
+    :'<rect x="110" y="46" width="44" height="74" rx="18" fill="#7FBF96"/><rect x="122" y="36" width="20" height="14" rx="3" fill="#5E9C75"/><rect x="170" y="70" width="60" height="50" rx="4" fill="#fff" stroke="#D3CBC7"/><circle cx="186" cy="86" r="6" fill="#D3CBC7"/><circle cx="210" cy="86" r="6" fill="#D3CBC7"/>'}
+    <circle cx="262" cy="24" r="14" fill="#1F8A4C"/><path d="M255 24l5 5 9-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Foto bukti dari ${m.name}: ${lbl}</div></div>`;
+}
+function advance(){ const o=S.current; o.times[o.step]=nowTime(); o.step++; render(); toast(STATUS_T(o,o.step)); }
+function confirmOrder(){ const o=S.current; o.times[5]=nowTime(); o.times[6]=nowTime(); o.step=6; render(); toast('Pesanan dikonfirmasi, upah mitra dilepas'); }
+
+/* ---------- Ulasan ---------- */
+function vReview(){
+  const tags=['Tepat waktu','Ramah','Rapi','Komunikatif','Nego enak'], m=MITRAS[S.current.mitra];
+  return `<div class="screen">
+    ${backBar('Ulasan mitra','status')}
+    <div style="text-align:center;padding:20px 24px 0"><div style="display:flex;justify-content:center">${avatar(m,64)}</div>
+      <div style="font-weight:800;font-size:17px;margin-top:10px">${m.name}</div><div style="font-size:13px;color:var(--ink-3)">${esc(S.current.form.title)}, ${S.current.code}</div>
+      <div class="stars">${[1,2,3,4,5].map(n=>`<button onclick="S.rating=${n};render()" aria-label="${n} bintang">${I.star(n<=S.rating)}</button>`).join('')}</div>
+      <div style="font-size:13px;color:var(--ink-2);min-height:18px">${['','Kurang','Cukup','Baik','Sangat baik','Luar biasa!'][S.rating]}</div>
+      <div class="chips">${tags.map(t=>`<button class="chip ${S.chips.includes(t)?'on':''}" onclick="toggleChip('${t}')">${t}</button>`).join('')}</div>
+    </div>
+    <div class="form" style="padding-top:0"><textarea class="input" id="rv" placeholder="Ceritakan pengalamanmu (opsional)"></textarea></div>
+  </div>
+  <div class="bar"><button class="btn" ${S.rating?'':'disabled'} onclick="S.current.rating=S.rating;go('status');toast('Terima kasih atas ulasannya!')">Kirim ulasan</button></div>`;
+}
+function toggleChip(t){ S.chips = S.chips.includes(t)? S.chips.filter(x=>x!==t) : [...S.chips,t]; render(); }
+
+/* ---------- Pesanan & Bantuan ---------- */
+function vOrders(){
+  const badge=o=>o.step>=6?'<span class="badge b-green">Selesai</span>':o.step===5?'<span class="badge b-red">Perlu konfirmasi</span>':o.step===2?'<span class="badge b-red">Perlu dibayar</span>':o.step===1&&o.mitra?'<span class="badge b-amber">Sedang nego</span>':'<span class="badge b-amber">Diproses</span>';
+  const card=o=>{const i=S.orders.indexOf(o), m=o.mitra?MITRAS[o.mitra]:null; return `
+      <button class="ord" onclick="S.current=S.orders[${i}];go('status')">
+        <div class="top"><small>${o.code} &middot; ${o.date}</small>${badge(o)}</div>
+        <b>${esc(o.form.title)}</b>
+        ${o.step<6?`<div class="prog"><i style="width:${Math.round(o.step/6*100)}%"></i></div>`:''}
+        <div class="meta"><span style="display:flex;align-items:center;gap:6px">${m?avatar(m,22):''}${o.step>=6&&o.rating?`${I.star(true).replace('<svg','<svg width="13" height="13"')} ${o.rating},0 dari kamu`:STATUS_T(o,o.step)}</span><b style="margin:0;font-size:14px">${rp(o.agreed||o.listPrice)}</b></div>
+      </button>`};
+  const run=S.orders.filter(o=>o.step<6), done=S.orders.filter(o=>o.step>=6);
+  return `<div class="screen">
+    <div class="topbar"><div style="font-weight:800;font-size:22px;letter-spacing:-.02em">Pesanan saya</div></div>
+    ${S.orders.length?`
+      ${run.length?`<div class="sec-title" style="padding-top:10px"><h3>Sedang berjalan</h3><span>${run.length} pesanan</span></div>${run.map(card).join('')}`:''}
+      ${done.length?`<div class="sec-title"><h3>Selesai</h3><span>${done.length} pesanan</span></div>${done.map(card).join('')}`:''}
+      <div style="height:16px"></div>`
+    : `<div class="empty">${I.list.replace('stroke="currentColor"','stroke="#D3CBC7"')}<br>Belum ada pesanan.<br>Pilih jasa mitra atau tulis kebutuhanmu di beranda.<br><br><button class="btn" style="flex:none;padding:12px 18px" onclick="S.tab='home';go('home')">Ke beranda</button></div>`}
+  </div>${nav()}`;
+}
+function vHelp(){
+  const faq=[
+    ['Berapa harga layanannya?','Ada dua cara. Pilih jasa yang dipasang mitra beserta harganya, atau tulis kebutuhanmu sendiri dengan budget mulai dari Rp10.000 (berkas dan beli-antar barang) dan Rp20.000 (bantuan rumah tangga).'],
+    ['Bagaimana cara nego harga?','Tekan "Nego harga" di halaman jasa mitra. Kamu masuk ke ruang chat bersama mitra dan tim AskUs. Ajukan harga lewat tombol Tawar, lalu mitra bisa menerima, menolak, atau memberi tawaran balik.'],
+    ['Kenapa tim AskUs ikut di ruang nego?','Supaya nego berjalan adil dan semua kesepakatan tercatat. Kalau ada kendala, tekan "Lapor" dan tim AskUs akan menengahi.'],
+    ['Kapan pekerjaan dimulai?','Setelah harga disepakati kamu dan mitra, lalu kamu membayar lewat AskUs. Sebelum itu mitra tidak akan mulai bekerja dan kamu belum membayar apa pun.'],
+    ['Kenapa dana saya ditahan?','Agar transaksi terlindungi. Uang disimpan di rekening penampung AskUs dan baru diteruskan ke mitra setelah kamu mengonfirmasi pesanan selesai.'],
+    ['Boleh bayar langsung ke mitra?','Tidak. Pembayaran hanya lewat AskUs supaya dana bisa ditahan dan kamu bisa dibantu kalau ada masalah.'],
+    ['Apakah harga barang termasuk harga jasa?','Tidak. Harga barang atau biaya cetak dibayar terpisah sesuai struk.'],
+    ['Bagaimana aturan pembatalan?','Aturan pembatalan dan kompensasi sedang disusun sebelum uji coba dimulai dan akan ditampilkan di halaman ini.']
+  ];
+  return `<div class="screen">
+    <div class="topbar"><div style="font-weight:800;font-size:22px;letter-spacing:-.02em">Bantuan</div></div>
+    <div class="partner" style="margin-top:8px;background:var(--green-soft);color:#14512F"><div><b>Butuh bantuan cepat?</b><small style="opacity:.85">Admin AskUs membalas lewat WhatsApp.</small></div><button style="background:var(--green);color:#fff" onclick="toast('Membuka chat admin di WhatsApp')">Chat admin</button></div>
+    <div class="sec-title" style="padding-top:6px"><h3>Pertanyaan umum</h3></div>
+    ${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    <div style="height:16px"></div>
+  </div>${nav()}`;
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const v = { home:vHome, listing:vListing, detail:vDetail, placed:vPlaced, nego:vNego, pay:vPay, status:vStatus, review:vReview, orders:vOrders, help:vHelp }[S.view];
+  const prev = app.querySelector('.screen'); const keep = !S._nav && prev ? prev.scrollTop : 0;
+  app.innerHTML = v();
+  const scr = app.querySelector('.screen'); if(scr){ scr.scrollTop = keep; if(S._nav) scr.classList.add('fade'); }
+  const ms = document.getElementById('msgs'); if(ms){ ms.scrollTop = ms.scrollHeight; if(S._nav) ms.parentElement.classList.add('fade'); }
+  S._nav=false;
+}
+go('home');
+
+</script>
+</body>
+</html>
